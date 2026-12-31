@@ -10,8 +10,7 @@ export default function (root, [page]) {
     <a class="button wide" href="#/settings">الإعدادات</a>` : ''}
     <a class="button wide" href="#/more/password">تغيير كلمة السر</a>
     <button class="wide" data-logout>تسجيل الخروج</button>
-    <p class="error" role="alert"></p>
-    <p class="credit">تصميم وتطوير: م. محمد البحيري</p>`;
+    <p class="error" role="alert"></p>`;
   root.onclick = async (e) => {
     const button = e.target.closest('[data-logout]');
     if (!button) return;

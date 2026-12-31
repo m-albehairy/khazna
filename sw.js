@@ -1,9 +1,9 @@
 // Keeps the app itself available offline. Bump VERSION with every release.
-const VERSION = 'khazna-1';
+const VERSION = 'khazna-2';
 const FIREBASE = ['app', 'auth', 'firestore'].map((n) => `https://www.gstatic.com/firebasejs/13.5.1/firebase-${n}.js`);
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'icons/icon-192.png',
-  'js/app.js', 'js/config.js', 'js/data.js', 'js/money.js', 'js/ui.js', 'js/update.js',
+  'js/app.js', 'js/config.js', 'js/data.js', 'js/dev-credit.js', 'js/money.js', 'js/ui.js', 'js/update.js',
   ...['accounts', 'count', 'diffs', 'entry', 'home', 'login', 'more', 'op', 'ops', 'reports', 'settings']
     .map((v) => `js/views/${v}.js`),
 ];
