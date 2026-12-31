@@ -1,0 +1,13 @@
+{
+  "name": "khazna",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/money.test.js",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-khazna \"node --test tests/rules.test.js\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "13.5.1"
+  }
+}

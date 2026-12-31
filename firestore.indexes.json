@@ -1,0 +1,669 @@
+{
+ "indexes": [
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "createdBy",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdAt",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "accountIds",
+     "arrayConfig": "CONTAINS"
+    },
+    {
+     "fieldPath": "at",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "accountIds",
+     "arrayConfig": "CONTAINS"
+    },
+    {
+     "fieldPath": "at",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "businessDate",
+     "order": "DESCENDING"
+    },
+    {
+     "fieldPath": "at",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "amount",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "commission",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "profit",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "createdBy",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "DESCENDING"
+    },
+    {
+     "fieldPath": "at",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdBy",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "amount",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "commission",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "profit",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "type",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "DESCENDING"
+    },
+    {
+     "fieldPath": "at",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "type",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "amount",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "commission",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "profit",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "accountIds",
+     "arrayConfig": "CONTAINS"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "DESCENDING"
+    },
+    {
+     "fieldPath": "at",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "accountIds",
+     "arrayConfig": "CONTAINS"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "amount",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "commission",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "profit",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "createdBy",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "type",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "DESCENDING"
+    },
+    {
+     "fieldPath": "at",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdBy",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "type",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "amount",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "commission",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "profit",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "createdBy",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "accountIds",
+     "arrayConfig": "CONTAINS"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "DESCENDING"
+    },
+    {
+     "fieldPath": "at",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdBy",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "accountIds",
+     "arrayConfig": "CONTAINS"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "amount",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "commission",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "profit",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "type",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "accountIds",
+     "arrayConfig": "CONTAINS"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "DESCENDING"
+    },
+    {
+     "fieldPath": "at",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "type",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "accountIds",
+     "arrayConfig": "CONTAINS"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "amount",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "commission",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "profit",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "createdBy",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "type",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "accountIds",
+     "arrayConfig": "CONTAINS"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "DESCENDING"
+    },
+    {
+     "fieldPath": "at",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdBy",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "type",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "accountIds",
+     "arrayConfig": "CONTAINS"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "amount",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "commission",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "profit",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "type",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "profitUnknown",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "amount",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "commission",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "profit",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "type",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "direction",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "amount",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "commission",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "profit",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "type",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "service",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "amount",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "commission",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "profit",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "type",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "businessDate",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "a1",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "at",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "d1",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "operations",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "a2",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "at",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "d2",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "counts",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "accountIds",
+     "arrayConfig": "CONTAINS"
+    },
+    {
+     "fieldPath": "at",
+     "order": "DESCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "counts",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "accountIds",
+     "arrayConfig": "CONTAINS"
+    },
+    {
+     "fieldPath": "at",
+     "order": "ASCENDING"
+    }
+   ]
+  },
+  {
+   "collectionGroup": "mistakes",
+   "queryScope": "COLLECTION",
+   "fields": [
+    {
+     "fieldPath": "status",
+     "order": "ASCENDING"
+    },
+    {
+     "fieldPath": "createdAt",
+     "order": "DESCENDING"
+    }
+   ]
+  }
+ ],
+ "fieldOverrides": []
+}

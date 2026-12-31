@@ -1,0 +1,257 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Everything not matched below is denied.
+
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isActive() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && me().active == true;
+    }
+    function isAdmin() { return isActive() && me().role == 'admin'; }
+
+    function str(v, max) { return v is string && v.size() <= max; }
+    function money(v) { return v is int && v >= 0 && v <= 100000000000; }
+    // Device clocks may be a little off; offline writes may arrive weeks later.
+    function recentTime(t) {
+      return t is timestamp
+        && t <= request.time + duration.value(1, 'h')
+        && t >= request.time - duration.value(45, 'd');
+    }
+    function mine(d) {
+      return d.createdBy == request.auth.uid && d.createdByName == me().displayName;
+    }
+
+    // ---------- users ----------
+    function validUser(d) {
+      return d.keys().hasOnly(['username', 'displayName', 'role', 'active', 'mustChangePassword', 'createdAt', 'createdBy'])
+        && d.keys().hasAll(['username', 'displayName', 'role', 'active', 'mustChangePassword'])
+        && d.username is string && d.username.matches('^[a-z0-9._-]{2,30}$')
+        && str(d.displayName, 60) && d.displayName.size() > 0
+        && d.role in ['admin', 'employee']
+        && d.active is bool && d.mustChangePassword is bool;
+    }
+    match /users/{uid} {
+      // A user may always read their own document, so the app can tell them they were disabled.
+      allow get: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && validUser(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid;
+      allow update: if
+        (isAdmin() && request.auth.uid != uid && validUser(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'role', 'active']))
+        || (isActive() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mustChangePassword'])
+          && resource.data.mustChangePassword == true
+          && request.resource.data.mustChangePassword == false);
+      allow delete: if false;
+    }
+
+    // ---------- accounts (names only, never balances) ----------
+    function validAccount(d, id) {
+      return d.keys().hasOnly(['name', 'kind', 'service', 'active', 'order'])
+        && d.keys().hasAll(['name', 'kind', 'service', 'active', 'order'])
+        && str(d.name, 60) && d.name.size() > 0
+        && d.kind in ['drawer', 'vodafone', 'instapay', 'machine']
+        && (d.kind == 'drawer') == (id == 'drawer')
+        && str(d['service'], 40) && d['service'].size() > 0
+        && d.active is bool && (id != 'drawer' || d.active)
+        && d.order is int;
+    }
+    match /accounts/{id} {
+      allow read: if isActive();
+      allow create: if isAdmin() && validAccount(request.resource.data, id);
+      allow update: if isAdmin() && validAccount(request.resource.data, id)
+        && request.resource.data.kind == resource.data.kind;
+      allow delete: if false;
+    }
+
+    // ---------- settings ----------
+    match /settings/entry {
+      allow get: if isActive();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['readyAmounts', 'dayStartHour', 'commissions'])
+        && request.resource.data.readyAmounts is list
+        && request.resource.data.readyAmounts.size() <= 12
+        && request.resource.data.dayStartHour is int
+        && request.resource.data.dayStartHour >= 0 && request.resource.data.dayStartHour <= 12
+        && request.resource.data.commissions is map;
+      allow delete: if false;
+    }
+
+    // ---------- operations ----------
+    function accountExists(id) {
+      return exists(/databases/$(database)/documents/accounts/$(id));
+    }
+    function opKeys() {
+      return ['type', 'service', 'kind', 'direction', 'amount', 'commission', 'commissionMode',
+        'providerFee', 'providerCommission', 'cost', 'fee', 'person', 'description', 'phone', 'note',
+        'a1', 'd1', 'a2', 'd2', 'accountIds', 'profit', 'profitUnknown', 'at', 'businessDate',
+        'createdBy', 'createdByName', 'createdAt', 'status', 'history'];
+    }
+    function dayOf(s) {
+      return timestamp.date(int(s[0:4]), int(s[5:7]), int(s[8:10]));
+    }
+    function validCommon(d) {
+      return d.keys().hasOnly(opKeys()) && d.keys().hasAll(opKeys())
+        && money(d.amount) && d.amount > 0
+        && money(d.commission) && money(d.providerFee) && money(d.providerCommission) && money(d.fee)
+        && str(d['service'], 40) && str(d.person, 60) && str(d.description, 300)
+        && str(d.phone, 30) && str(d.note, 300)
+        && d.d1 is int && d.d2 is int && d.profit is int && d.profitUnknown is bool
+        && d.at is timestamp && d.at <= request.time + duration.value(1, 'h')
+        && d.businessDate is string && d.businessDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && dayOf(d.businessDate) <= d.at + duration.value(1, 'd')
+        && dayOf(d.businessDate) >= d.at - duration.value(2, 'd')
+        && d.a1 is string && accountExists(d.a1)
+        && (d.a2 == null
+              ? d.d2 == 0 && d.accountIds == [d.a1]
+              : d.a2 is string && d.a2 != d.a1 && accountExists(d.a2) && d.accountIds == [d.a1, d.a2]);
+    }
+    // Fields that only some types use must be empty on the others.
+    function unused(d, commissions, cost, fee, person, kind) {
+      return (commissions || (d.commission == 0 && d.commissionMode == null && d.providerFee == 0 && d.providerCommission == 0))
+        && (cost || d.cost == null) && (fee || d.fee == 0)
+        && (person || (d.person == '' && d.direction == null))
+        && (kind || d.kind == null);
+    }
+    function gross(d) { return d.commissionMode == 'top' ? d.amount + d.commission : d.amount; }
+    function net(d) { return d.commissionMode == 'top' ? d.amount : d.amount - d.commission; }
+    function validCustomer(d) {
+      return d.a1 == 'drawer' && d.a2 != null && d.a2 != 'drawer'
+        && d.commissionMode in ['top', 'taken']
+        && (d.commissionMode == 'top' || d.commission <= d.amount)
+        && d.d1 == (d.type == 'send' ? gross(d) : -net(d))
+        && d.d2 == (d.type == 'send' ? -net(d) : gross(d)) - d.providerFee + d.providerCommission
+        && d.profit == d.commission + d.providerCommission - d.providerFee
+        && d.profitUnknown == false && unused(d, true, false, false, false, false);
+    }
+    function validTopup(d) {
+      return d.a1 == 'drawer' && d.a2 != null && d.a2 != 'drawer' && money(d.cost)
+        && d.d1 == d.amount && d.d2 == -d.cost && d.profit == d.amount - d.cost
+        && d.profitUnknown == false && unused(d, false, true, false, false, false);
+    }
+    function validSale(d) {
+      return d.a2 == null && d.d1 == d.amount && d.kind in ['sale', 'repair']
+        && (d.cost == null
+              ? d.profit == 0 && d.profitUnknown == true
+              : money(d.cost) && d.profit == d.amount - d.cost && d.profitUnknown == false)
+        && unused(d, false, true, false, false, true);
+    }
+    function validPurchase(d) {
+      return d.a2 == null && d.d1 == -d.amount && d.profit == 0 && d.profitUnknown == false
+        && unused(d, false, false, false, false, false);
+    }
+    function validExpense(d) {
+      return d.a2 == null && d.d1 == -d.amount && d.profit == -d.amount && d.profitUnknown == false
+        && d.description.size() > 0 && unused(d, false, false, false, false, false);
+    }
+    function validPerson(d) {
+      return d.a2 == null && d.direction in ['in', 'out'] && d.person.size() > 0
+        && d.d1 == (d.direction == 'in' ? d.amount : -d.amount)
+        && d.profit == 0 && d.profitUnknown == false && unused(d, false, false, false, true, false);
+    }
+    function validTransfer(d) {
+      return d.a2 != null && d.d1 == -(d.amount + d.fee) && d.d2 == d.amount && d.profit == -d.fee
+        && d.profitUnknown == false && unused(d, false, false, true, false, false);
+    }
+    function validOp(d) {
+      return validCommon(d) && (
+        d.type in ['send', 'receive'] ? validCustomer(d) :
+        d.type == 'topup' ? validTopup(d) :
+        d.type == 'sale' ? validSale(d) :
+        d.type == 'purchase' ? validPurchase(d) :
+        d.type == 'expense' ? validExpense(d) :
+        d.type == 'person' ? validPerson(d) :
+        d.type == 'transfer' && validTransfer(d));
+    }
+    // The values an edit or cancel must copy into its history entry.
+    function before(o) {
+      return {
+        'type': o.type, 'service': o['service'], 'kind': o.kind, 'direction': o.direction,
+        'amount': o.amount, 'commission': o.commission, 'commissionMode': o.commissionMode,
+        'providerFee': o.providerFee, 'providerCommission': o.providerCommission, 'cost': o.cost,
+        'fee': o.fee, 'person': o.person, 'description': o.description, 'phone': o.phone,
+        'note': o.note, 'a1': o.a1, 'd1': o.d1, 'a2': o.a2, 'd2': o.d2,
+        'accountIds': o.accountIds, 'profit': o.profit, 'profitUnknown': o.profitUnknown,
+        'at': o.at, 'businessDate': o.businessDate
+      };
+    }
+    function addsHistory(o, d) {
+      let n = o.history.size();
+      let e = d.history[n];
+      return d.history.size() == n + 1
+        && (n == 0 || d.history[0:n] == o.history)
+        && e.keys().hasOnly(['action', 'reason', 'by', 'byName', 'at', 'before'])
+        && e.keys().hasAll(['action', 'reason', 'by', 'byName', 'at', 'before'])
+        && str(e.reason, 300) && e.reason.size() > 0
+        && e.by == request.auth.uid && e.byName == me().displayName
+        && recentTime(e.at)
+        && e.before == before(o)
+        && (e.action == 'edit'
+              ? d.status == 'active'
+              : e.action == 'cancel' && d.status == 'cancelled'
+                && d.diff(o).affectedKeys().hasOnly(['status', 'history']));
+    }
+    // Employees: only what they recorded themselves in roughly the last day.
+    function ownRecent(d) {
+      return d.createdBy == request.auth.uid
+        && d.createdAt > request.time - duration.value(25, 'h');
+    }
+    match /operations/{id} {
+      allow read: if isAdmin() || (isActive() && ownRecent(resource.data));
+      allow create: if isActive() && mine(request.resource.data)
+        && recentTime(request.resource.data.createdAt)
+        && request.resource.data.status == 'active'
+        && request.resource.data.history == []
+        && validOp(request.resource.data);
+      allow update: if isAdmin() && resource.data.status == 'active'
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdByName == resource.data.createdByName
+        && request.resource.data.createdAt == resource.data.createdAt
+        && addsHistory(resource.data, request.resource.data)
+        && validOp(request.resource.data);
+      allow delete: if false;
+    }
+
+    // ---------- daily counts ----------
+    function intAt(d, i) { return d.accountIds.size() <= i || money(d.entries[d.accountIds[i]]); }
+    function validCount(d) {
+      return d.keys().hasOnly(['entries', 'accountIds', 'note', 'at', 'businessDate', 'createdBy', 'createdByName', 'createdAt'])
+        && d.keys().hasAll(['entries', 'accountIds', 'note', 'at', 'businessDate', 'createdBy', 'createdByName', 'createdAt'])
+        && d.accountIds is list && d.accountIds.size() > 0 && d.accountIds.size() <= 16
+        && d.entries is map && d.entries.size() == d.accountIds.size()
+        && d.entries.keys().hasAll(d.accountIds)
+        && intAt(d, 0) && intAt(d, 1) && intAt(d, 2) && intAt(d, 3)
+        && intAt(d, 4) && intAt(d, 5) && intAt(d, 6) && intAt(d, 7)
+        && intAt(d, 8) && intAt(d, 9) && intAt(d, 10) && intAt(d, 11)
+        && intAt(d, 12) && intAt(d, 13) && intAt(d, 14) && intAt(d, 15)
+        && str(d.note, 300)
+        && d.businessDate is string && d.businessDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && d.at == d.createdAt && recentTime(d.createdAt);
+    }
+    match /counts/{id} {
+      allow read: if isAdmin();
+      allow create: if isActive() && mine(request.resource.data) && validCount(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // ---------- "report a mistake" notes ----------
+    match /mistakes/{id} {
+      allow read: if isAdmin();
+      allow create: if isActive() && mine(request.resource.data)
+        && request.resource.data.keys().hasOnly(['opId', 'note', 'summary', 'status', 'createdBy', 'createdByName', 'createdAt'])
+        && str(request.resource.data.note, 300) && request.resource.data.note.size() > 0
+        && str(request.resource.data.summary, 300)
+        && request.resource.data.status == 'open'
+        && recentTime(request.resource.data.createdAt)
+        && get(/databases/$(database)/documents/operations/$(request.resource.data.opId)).data.createdBy == request.auth.uid;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'closed';
+      allow delete: if false;
+    }
+  }
+}
